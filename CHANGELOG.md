@@ -2,7 +2,9 @@
 
 All notable changes to Ignite are recorded here. This project is in alpha, so behavior and file formats may change with a documented migration.
 
-## 0.1.0-alpha — prepared for initial publication
+## 0.1.0-alpha — initial alpha release
+
+> Early Development: Phases 0–5 are implemented. The maintainer has manually tested production Live Mode with a real webcam in fullscreen on one setup. The full hardware/browser matrix and commercial event operation have not been fully validated. Phases 6–8 remain on the roadmap.
 
 ### Added
 
