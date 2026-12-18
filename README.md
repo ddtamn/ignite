@@ -146,7 +146,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report bu
 
 ## License
 
-An MIT license candidate is prepared in [LICENSE](LICENSE). Public release is pending maintainer confirmation of the copyright holder and third-party asset rights. Third-party terms are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Ignite source code is licensed under the MIT License, Copyright (c) 2026 ddtamn. Creator attribution remains “An open-source experiment by weblwk.” Third-party components retain their own terms in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The MIT terms for `kumo-svelte@0.20.0` are recorded in [Third-Party Notices](THIRD_PARTY_NOTICES.md), including the package registry metadata discrepancy.
 
 ## Credits
 

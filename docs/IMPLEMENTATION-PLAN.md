@@ -51,4 +51,4 @@ Current commands and the final alpha-preparation run are recorded in [Testing St
 
 ## Publication gate
 
-The repository is being prepared locally for GitHub but has not been pushed. An MIT license candidate is present for maintainer review. Public publication remains blocked on confirmation of copyright ownership and third-party asset rights, including a Kumo Svelte package metadata/license-file discrepancy documented in [Third-Party Notices](../THIRD_PARTY_NOTICES.md).
+The source code uses MIT with copyright held by `ddtamn`; creator attribution remains “An open-source experiment by weblwk.” Kumo Svelte is treated as MIT based on the exact artifact's bundled LICENSE, the upstream project LICENSE/README, and maintainer confirmation. The conflicting npm registry license field is recorded in [Third-Party Notices](../THIRD_PARTY_NOTICES.md).
