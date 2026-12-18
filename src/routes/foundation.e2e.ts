@@ -15,7 +15,7 @@ test.describe('Phase 1 foundation — routes', () => {
 		await page.goto('/display');
 		await expect(page.getByRole('button', { name: 'Aktifkan layar penuh' })).toBeVisible();
 		await expect(
-			page.getByTestId('stage-safe').getByText('ignite.', { exact: true })
+			page.getByRole('dialog', { name: 'Aktifkan display' }).getByText('ignite.', { exact: true })
 		).toBeVisible();
 		await page.reload();
 		await expect(page.getByRole('button', { name: 'Aktifkan layar penuh' })).toBeVisible();
