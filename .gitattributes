@@ -1,0 +1,3 @@
+# Preserve whitespace that is required by the vendored unified patch and upstream NOTICE.
+patches/*.patch whitespace=-blank-at-eol,-blank-at-eof
+LICENSES/MediaPipe-NOTICE.txt whitespace=-blank-at-eol,-blank-at-eof

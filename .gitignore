@@ -1,0 +1,52 @@
+# Dependencies
+node_modules
+
+# Build output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+
+# Local runtime assets that are generated/downloaded (keep manifest + licenses in git)
+/static/mediapipe/
+/static/models/
+/static/fonts/*.woff2
+/static/audio/*.wav
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Tests
+test-results
+playwright-report
+coverage
+
+# Logs
+*.log
+
+# Local agent and editor state; use CONTRIBUTING.md for public contributor guidance.
+.agents/
+.gemini/
+.vscode/
+AGENTS.md
+GEMINI.md
+
+# Internal review notes are not part of the public project docs.
+docs/reviews/
+
+# Unverified legacy test media; E2E now generates its synthetic clip at runtime.
+src/lib/media/fixtures/reveal.webm

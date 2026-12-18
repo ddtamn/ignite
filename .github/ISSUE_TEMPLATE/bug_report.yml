@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a reproducible problem in Ignite.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report one problem per issue. Do not attach camera recordings, frames, raw landmarks, or personal information.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include the screen or ceremony state where the problem occurred.
+      placeholder: Describe the observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Runtime mode
+      options:
+        - Live
+        - Demo
+        - Manual
+        - Not applicable
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Brave 1.x, Chrome 1.x, or Edge 1.x
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system and version
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant status or error text
+      description: Remove names, local paths, and other personal details before posting.
+    validations:
+      required: false

@@ -1,0 +1,99 @@
+name: Hardware compatibility report
+description: Report a real-world Ignite test on a specific machine and browser.
+title: "[Hardware]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Identify whether this was a real webcam test or a simulation. Do not upload camera frames, recordings, raw landmarks, names, or personal details. Diagnostic exports are optional; review and sanitize them first.
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system and version
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and exact version
+    validations:
+      required: true
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver, if known
+  - type: input
+    id: ram
+    attributes:
+      label: RAM
+  - type: input
+    id: webcam
+    attributes:
+      label: Webcam model and capture resolution/FPS
+    validations:
+      required: true
+  - type: dropdown
+    id: monitor-count
+    attributes:
+      label: Monitor setup
+      options:
+        - One monitor
+        - Multiple monitors, same monitor
+        - External monitor
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: display-mode
+    attributes:
+      label: Ceremony Display mode
+      options:
+        - Fullscreen
+        - Windowed
+    validations:
+      required: true
+  - type: dropdown
+    id: test-kind
+    attributes:
+      label: Test type
+      options:
+        - Real webcam
+        - Browser fake camera
+        - Demo Mode simulation
+    validations:
+      required: true
+  - type: textarea
+    id: hands
+    attributes:
+      label: Hands tested and tracking result
+      description: Record the number of hands, attempts, and whether zones/hold responded.
+    validations:
+      required: true
+  - type: textarea
+    id: performance
+    attributes:
+      label: Tracking performance
+      description: Include capture/inference rates, latency, and any gaps if available.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostic export (optional)
+      description: Confirm it contains no frames, landmarks, palm positions, names, or local paths before attaching.
