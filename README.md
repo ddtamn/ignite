@@ -44,9 +44,11 @@ flowchart LR
 
 The browser keeps camera frames and inference local. The app includes no backend service. When the Control Room is visible and focused, it can request a small transient camera preview from Display. The app does not store that preview. Optional diagnostic exports contain status and metrics; review an export before sharing it.
 
-## Screenshots and demo
+## Demo video
 
-No publication-ready screenshots or demo video are included yet. This section will be updated after the maintainer captures approved material.
+[Watch the 60-second Ignite demo (MP4)](https://github.com/ddtamn/ignite/releases/download/v0.1.0-alpha/ignite-demo.mp4)
+
+The recording is 1080 × 1920 with H.264 video and AAC stereo audio. It is attached to the GitHub release rather than stored in Git history, preserving the source quality without adding a 102 MB binary to every clone.
 
 ## Technology
 
