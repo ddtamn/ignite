@@ -46,9 +46,9 @@ The browser keeps camera frames and inference local. The app includes no backend
 
 ## Demo video
 
-[Watch the 60-second Ignite demo (MP4)](https://github.com/ddtamn/ignite/releases/download/v0.1.0-alpha/ignite-demo.mp4)
+[Download the full-quality Ignite demo (MP4, about 60 seconds)](https://github.com/ddtamn/ignite/releases/download/v0.1.0-alpha/ignite-demo.mp4)
 
-The recording is 1080 × 1920 with H.264 video and AAC stereo audio. It is attached to the GitHub release rather than stored in Git history, preserving the source quality without adding a 102 MB binary to every clone.
+The original 1080 × 1920 H.264 video with AAC stereo audio is attached to the GitHub release. GitHub serves it as a download; it is not stored in Git history or recompressed, so clones stay small and the source quality is preserved.
 
 ## Technology
 
