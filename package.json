@@ -1,0 +1,82 @@
+{
+	"name": "ignite",
+	"version": "0.1.0-alpha",
+	"description": "An open-source interactive launch system powered by real-time hand tracking. Turn ordinary screens into touchless ceremonial experiences.",
+	"author": "weblwk",
+	"license": "MIT",
+	"homepage": "https://www.weblwk.id",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ddtamn/ignite.git"
+	},
+	"bugs": {
+		"url": "https://github.com/ddtamn/ignite/issues"
+	},
+	"keywords": [
+		"hand-tracking",
+		"interactive-installation",
+		"touchless",
+		"launch-event",
+		"real-time"
+	],
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "node --max-old-space-size=1536 ./node_modules/vite/bin/vite.js build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "biome check .",
+		"format": "biome format --write .",
+		"assets:prepare": "node scripts/prepare-runtime-assets.mjs",
+		"start:local": "node scripts/serve.mjs",
+		"test:unit": "vitest",
+		"test": "pnpm run test:unit --run && pnpm run test:e2e",
+		"test:e2e": "playwright test"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@fontsource-variable/inter": "^5.3.2",
+		"@playwright/test": "^1.65.1",
+		"@sveltejs/adapter-static": "4.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/forms": "^0.5.11",
+		"@tailwindcss/typography": "^0.5.20",
+		"@tailwindcss/vite": "^4.3.5",
+		"@vitest/browser-playwright": "^5.1.0",
+		"fake-indexeddb": "^6.2.9",
+		"playwright": "^1.65.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.0",
+		"vitest-browser-svelte": "^3.1.0"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "^10.33.2",
+			"onFail": "download"
+		},
+		"runtime": {
+			"name": "node",
+			"version": "^24.22.3",
+			"onFail": "download"
+		}
+	},
+	"dependencies": {
+		"@mediapipe/tasks-vision": "1.4.0",
+		"fflate": "0.8.4",
+		"kumo-svelte": "0.20.0",
+		"zod": "4.6.7"
+	}
+}

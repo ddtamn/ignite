@@ -1,0 +1,168 @@
+@source "../../node_modules/kumo-svelte/dist/**/*.{js,svelte,ts}";
+@import "kumo-svelte/styles.css";
+@import "tailwindcss";
+
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100 900;
+	src: url("/fonts/Inter-Variable-latin.woff2") format("woff2-variations");
+}
+
+:root {
+	--font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+	--brand-ink: #0a0a0b;
+	--brand-surface: #121214;
+	--brand-line: #26262a;
+	--brand-bone: #f4f2ec;
+	--brand-muted: #a3a09a;
+	--brand-accent: #f2c230;
+}
+
+html,
+body {
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) {
+	color-scheme: dark;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) body {
+	background-color: #111215;
+	color: #f1f3f5;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-white {
+	background-color: #1b1d21;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-neutral-50 {
+	background-color: #15171a;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-neutral-100 {
+	background-color: #111215;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-neutral-200 {
+	background-color: #292c31;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-neutral-100,
+html[data-mode="dark"]:has([data-operator-shell]) .border-neutral-200 {
+	border-color: #30333a;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-neutral-300 {
+	border-color: #454951;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-neutral-800 {
+	border-color: #3b3e45;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-900,
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-950,
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-800 {
+	color: #f1f3f5;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-700,
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-600 {
+	color: #c4c8d0;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-500 {
+	color: #a1a6af;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-400,
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-300 {
+	color: #8d929b;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-200,
+html[data-mode="dark"]:has([data-operator-shell]) .text-neutral-100 {
+	color: #e3e5e9;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .hover\:bg-neutral-100:hover {
+	background-color: #292c31;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) [data-operator-shell] a[aria-current="page"] {
+	background-color: var(--brand-accent);
+	color: var(--brand-ink);
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-amber-50 {
+	background-color: #2b2415;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-amber-50\/70 {
+	background-color: #272213;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-amber-200 {
+	background-color: #59491e;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-amber-300 {
+	background-color: #765f25;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-amber-200,
+html[data-mode="dark"]:has([data-operator-shell]) .border-amber-300 {
+	border-color: #6e5923;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-amber-700,
+html[data-mode="dark"]:has([data-operator-shell]) .text-amber-800 {
+	color: #f0d17b;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-amber-950 {
+	color: #fff0c6;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-red-50 {
+	background-color: #301b1e;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-red-200,
+html[data-mode="dark"]:has([data-operator-shell]) .border-red-300 {
+	border-color: #71343b;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-red-600,
+html[data-mode="dark"]:has([data-operator-shell]) .text-red-700,
+html[data-mode="dark"]:has([data-operator-shell]) .text-red-800,
+html[data-mode="dark"]:has([data-operator-shell]) .text-red-900 {
+	color: #fca5a5;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .bg-emerald-50 {
+	background-color: #14261d;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .border-emerald-200 {
+	border-color: #28543d;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .text-emerald-700,
+html[data-mode="dark"]:has([data-operator-shell]) .text-emerald-800,
+html[data-mode="dark"]:has([data-operator-shell]) .text-emerald-900 {
+	color: #86efac;
+}
+
+html[data-mode="dark"]:has([data-operator-shell]) .accent-neutral-900 {
+	accent-color: var(--brand-accent);
+}
