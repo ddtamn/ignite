@@ -588,6 +588,12 @@ test.describe('Phase 4 — management pages and diagnostics system panel', () =>
 			mimeType: 'image/png',
 			buffer: PNG_1X1
 		});
+		await page.getByTestId('upload-organizer-logo').setInputFiles({
+			name: 'organizer.png',
+			mimeType: 'image/png',
+			buffer: PNG_1X1
+		});
+		await expect(page.getByAltText('Preview logo organizer')).toBeVisible();
 		await page.getByTestId('theme-quality').selectOption('low');
 		await expect(page.getByText('Perubahan tampilan tersimpan.')).toBeVisible({ timeout: 5000 });
 		await expect(page.locator('.stage').first()).toBeVisible();
@@ -732,5 +738,108 @@ test.describe('Operator color mode', () => {
 		await display.goto('/display');
 		await expect(display.locator('html')).not.toHaveAttribute('data-mode', 'dark');
 		await expect(display.locator('.display-root')).toHaveCSS('background-color', 'rgb(10, 10, 11)');
+	});
+});
+
+test.describe('Phase 6 — themes and showcase presets', () => {
+	test('adds an editable showcase, previews simulated states, exports it, and runs it in Demo Mode', async ({
+		page
+	}) => {
+		test.setTimeout(90_000);
+		await openOperator(page);
+		await expect(page.getByTestId('control-state')).toHaveText('READY');
+
+		await page.getByTestId('nav-events').click();
+		const originalEvent = page.getByTestId('event-row-evt_weblwk_showcase');
+		await expect(page.getByTestId('event-list').locator('li')).toHaveCount(1);
+		await expect(originalEvent).toContainText('AKTIF');
+
+		await page.getByTestId('showcase-preset').selectOption('corporate');
+		await page.getByTestId('showcase-add').click();
+		await expect(page.getByTestId('event-name-input')).toHaveValue('Corporate Launch Demo');
+		const corporateRowId = await page
+			.getByTestId(/^event-row-/)
+			.filter({ hasText: 'Corporate Launch Demo' })
+			.getAttribute('data-testid');
+		expect(corporateRowId).toBeTruthy();
+		const corporateRow = page.getByTestId(corporateRowId as string);
+		await expect(corporateRow).not.toContainText('AKTIF');
+		await expect(originalEvent).toContainText('AKTIF');
+
+		await page.getByTestId('event-headline-input').fill('A New Chapter Begins');
+		await page.getByTestId('event-save').click();
+		await expect(page.getByText('Event tersimpan.')).toBeVisible();
+		await page.getByTestId('event-duplicate').click();
+		await expect(page.getByTestId('event-name-input')).toHaveValue(
+			'Corporate Launch Demo (salinan)'
+		);
+		await page.getByTestId('event-headline-input').fill('Corporate Launch Sample Copy');
+		await page.getByTestId('event-save').click();
+		await expect(page.getByText('Event tersimpan.')).toBeVisible();
+		await corporateRow.click();
+		await page.getByTestId('event-activate').click();
+		await expect(page.getByTestId('header-event-name')).toHaveText('Corporate Launch Demo');
+
+		await page.getByTestId('nav-appearance').click();
+		await expect(page.getByTestId('theme-corporate')).toBeChecked();
+		await page.getByTestId('theme-palette-preset').selectOption('corporate-dark');
+		await expect(page.getByTestId('brand-bg-color')).toHaveValue('#111a21');
+		await page.getByTestId('theme-palette-preset').selectOption('corporate-light');
+		await expect(page.getByTestId('brand-bg-color')).toHaveValue('#f2f5f7');
+		await page.getByTestId('theme-preview-state').selectOption('HOLDING');
+		const previewStage = page.getByTestId('theme-preview').locator('.stage');
+		await expect(previewStage).toHaveAttribute('data-theme', 'corporate');
+		await expect(previewStage).toHaveAttribute('data-state', 'HOLDING');
+		await expect(previewStage.getByTestId('stage-hint')).toBeVisible();
+
+		await page.getByTestId('theme-preview-state').selectOption('COUNTDOWN');
+		await expect(previewStage).toHaveAttribute('data-state', 'COUNTDOWN');
+		await expect(previewStage.getByTestId('countdown-only')).toBeVisible();
+		await expect(previewStage.locator('[role="progressbar"]')).toHaveCount(0);
+		await page.getByTestId('nav-control').click();
+		await expect(page.getByTestId('control-state')).toHaveText('READY');
+
+		await page.getByTestId('nav-appearance').click();
+		await page.getByTestId('theme-energy').check();
+		await page.getByTestId('theme-palette-preset').selectOption('energy-ember');
+		await expect(page.getByTestId('theme-energy')).toBeChecked();
+		await expect(page.getByTestId('brand-bg-color')).toHaveValue('#111116');
+		await expect(page.getByText('Perubahan tampilan tersimpan.')).toBeVisible();
+		await page.reload();
+		await expect(page.getByTestId('theme-energy')).toBeChecked();
+		await expect(page.getByTestId('theme-preview').locator('.stage')).toHaveAttribute(
+			'data-theme',
+			'energy'
+		);
+
+		await page.getByTestId('nav-events').click();
+		await expect(page.getByTestId('event-name-input')).toHaveValue('Corporate Launch Demo');
+		const exportPromise = page.waitForEvent('download');
+		await page.getByTestId('events-export').click();
+		const exportFile = await exportPromise;
+		expect(exportFile.suggestedFilename()).toMatch(/\.weblwk$/);
+
+		await page.getByTestId('nav-control').click();
+		const display = await page.context().newPage();
+		await display.goto('/display');
+		await display.getByRole('button', { name: 'Aktifkan layar penuh' }).click();
+		await expect(page.getByTestId('header-display')).toHaveText('Display terhubung');
+		await expect(display.locator('.stage')).toHaveAttribute('data-theme', 'energy');
+		await page.getByTestId('control-demo-button').click();
+		await page.getByTestId('demo-confirm-checkbox').check();
+		await page.getByTestId('dialog-confirm').click();
+		await expect(page.getByTestId('control-provider-state')).toHaveText('running');
+		await page.getByTestId('control-demo-scenario').selectOption('two-open');
+		await page.getByTestId('arm-button').click();
+		await expect(page.getByTestId('control-state')).toHaveText('HOLDING', { timeout: 10_000 });
+		await expect(display.locator('.stage')).toHaveAttribute('data-theme', 'energy');
+		await page.getByTestId('nav-appearance').click();
+		await expect(page.getByTestId('theme-corporate')).toBeDisabled();
+		await page.getByTestId('theme-preview-state').selectOption('COUNTDOWN');
+		await expect(page.getByTestId('theme-preview').locator('.stage')).toHaveAttribute(
+			'data-state',
+			'COUNTDOWN'
+		);
+		await expect(display.locator('.stage')).toHaveAttribute('data-state', 'HOLDING');
 	});
 });

@@ -19,6 +19,10 @@ import {
 	zoneDefaults
 } from '../domain/defaults';
 import { createId } from '../domain/ids';
+import {
+	createShowcaseEvent as makeShowcaseEvent,
+	type ShowcasePresetId
+} from '../domain/showcase-presets';
 import type {
 	ActivationMode,
 	CalibrationProfile,
@@ -271,13 +275,20 @@ export class OperatorRuntime {
 	private blurListener: (() => void) | null = null;
 	private fullscreenListener: (() => void) | null = null;
 	private beforeUnloadListener: (() => void) | null = null;
+	private initPromise: Promise<void> | null = null;
 	cameraOwner = $state<'none' | 'operator-preview' | 'display'>('none');
 	diagnosticsProviderActive = $state(false);
 	detectedHandCount = $state(0);
 	openHandCount = $state(0);
 
-	async init(): Promise<void> {
-		if (this.initialized) return;
+	init(): Promise<void> {
+		if (this.initialized) return Promise.resolve();
+		if (this.initPromise) return this.initPromise;
+		this.initPromise = this.initialize();
+		return this.initPromise;
+	}
+
+	private async initialize(): Promise<void> {
 		try {
 			this.db = await openDatabase();
 			const seed = await ensureSeed(this.db);
@@ -348,6 +359,7 @@ export class OperatorRuntime {
 			this.initialized = true;
 		} catch (error) {
 			this.initError = error instanceof Error ? error.message : 'Gagal memuat operator.';
+			this.initPromise = null;
 		}
 	}
 
@@ -1461,6 +1473,12 @@ export class OperatorRuntime {
 		}
 		const isActive = this.activeEvent?.id === eventId;
 		if (isActive && this.activeEvent) {
+			if (
+				parsed.theme.themeId !== this.activeEvent.theme.themeId &&
+				this.ceremonyState.name !== 'READY'
+			) {
+				return { ok: false, error: 'Theme hanya dapat diganti saat seremoni READY.' };
+			}
 			const ceremonyChanged =
 				ceremonyFieldsKey(parsed.ceremony) !== ceremonyFieldsKey(this.activeEvent.ceremony);
 			if (ceremonyChanged && this.ceremonyState.name !== 'READY') {
@@ -1509,6 +1527,22 @@ export class OperatorRuntime {
 			return saved;
 		} catch (error) {
 			this.errorMessage = error instanceof Error ? error.message : 'Gagal membuat event.';
+			return null;
+		}
+	}
+
+	async createShowcaseEvent(presetId: ShowcasePresetId): Promise<EventProfile | null> {
+		if (!this.db) return null;
+		const now = new Date();
+		const event = makeShowcaseEvent(presetId, now, createId('evt'));
+		try {
+			parseEvent(event);
+			const saved = await saveEvent(this.db, event);
+			await saveCalibration(this.db, createDefaultCalibration(saved.id, saved.ceremony.zoneCount));
+			this.events = [...this.events, saved];
+			return saved;
+		} catch (error) {
+			this.errorMessage = error instanceof Error ? error.message : 'Gagal menambahkan showcase.';
 			return null;
 		}
 	}

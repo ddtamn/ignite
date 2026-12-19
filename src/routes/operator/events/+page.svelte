@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Badge, Button, Dialog } from 'kumo-svelte';
+	import { onMount } from 'svelte';
 	import type { EventProfile } from '#lib/domain/types.js';
+	import { SHOWCASE_EVENT_PRESETS, type ShowcasePresetId } from '#lib/domain/showcase-presets.js';
 	import type { ImportedBundle } from '#lib/persistence/transfer.js';
 	import { getOperatorRuntime } from '#lib/operator/context.js';
 
@@ -13,6 +15,7 @@
 	let statusMessage = $state<string | null>(null);
 	let errorMessage = $state<string | null>(null);
 	let newEventName = $state('');
+	let selectedShowcasePreset = $state<ShowcasePresetId>('signature');
 	let deleteTarget = $state<EventProfile | null>(null);
 	let deleteOpen = $state(false);
 	let importCandidate = $state<{ fileName: string; bundle: ImportedBundle } | null>(null);
@@ -24,20 +27,25 @@
 	const isActive = $derived(selectedId !== null && runtime.activeEvent?.id === selectedId);
 	const canManage = $derived(runtime.ceremonyState.name === 'READY');
 
-	$effect(() => {
-		if (!selectedId && runtime.activeEvent) {
-			selectedId = runtime.activeEvent.id;
-		}
-		if (!selectedId && runtime.events.length > 0) {
-			selectedId = runtime.events[0].id;
-		}
-	});
+	function attachFileInput(node: HTMLInputElement): () => void {
+		fileInput = node;
+		return () => {
+			if (fileInput === node) fileInput = null;
+		};
+	}
 
-	$effect(() => {
-		const source = runtime.events.find((item) => item.id === selectedId);
-		if (source && !dirty && draft?.id !== source.id) {
-			draft = structuredClone($state.snapshot(source));
-		}
+	onMount(() => {
+		let cancelled = false;
+		void runtime.init().then(() => {
+			if (cancelled) return;
+			const initialId = runtime.activeEvent?.id ?? runtime.events[0]?.id ?? null;
+			if (initialId) loadSelected(initialId);
+			else if (runtime.initError) errorMessage = runtime.initError;
+		});
+		return () => {
+			cancelled = true;
+			flushAutosave();
+		};
 	});
 
 	function loadSelected(id: string): void {
@@ -105,6 +113,17 @@
 		errorMessage = null;
 		loadSelected(created.id);
 		statusMessage = 'Event baru dibuat. Aktifkan bila siap dipakai.';
+	}
+
+	async function addShowcasePreset(): Promise<void> {
+		const created = await runtime.createShowcaseEvent(selectedShowcasePreset);
+		if (!created) {
+			errorMessage = runtime.errorMessage ?? 'Gagal menambahkan showcase.';
+			return;
+		}
+		errorMessage = null;
+		loadSelected(created.id);
+		statusMessage = `Showcase ditambahkan: ${created.name}. Event lama tidak diubah.`;
 	}
 
 	async function duplicateSelected(): Promise<void> {
@@ -228,7 +247,7 @@
 				Import .weblwk
 			</Button>
 			<input
-				bind:this={fileInput}
+					{@attach attachFileInput}
 				type="file"
 				accept=".weblwk,.zip,application/zip"
 				class="hidden"
@@ -315,6 +334,32 @@
 				</label>
 				<Button size="sm" class="mt-1.5" variant="secondary" data-testid="new-event-create" onclick={createEvent}>
 					Buat event
+				</Button>
+			</div>
+			<div class="mt-4 border-t border-neutral-200 pt-3">
+				<label class="block text-xs font-medium text-neutral-700">
+					Showcase preset
+					<select
+						class="mt-1 h-9 w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
+						bind:value={selectedShowcasePreset}
+						data-testid="showcase-preset"
+					>
+						{#each SHOWCASE_EVENT_PRESETS as preset (preset.id)}
+							<option value={preset.id}>{preset.name}</option>
+						{/each}
+					</select>
+				</label>
+				<p class="mt-1 text-[11px] text-neutral-600">
+					Menambahkan event baru yang bisa diedit, diduplikasi, dicoba di Demo Mode, dan diekspor.
+				</p>
+				<Button
+					size="sm"
+					class="mt-1.5"
+					variant="secondary"
+					data-testid="showcase-add"
+					onclick={addShowcasePreset}
+				>
+					Tambahkan showcase
 				</Button>
 			</div>
 		</aside>
