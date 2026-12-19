@@ -2,10 +2,10 @@
 
 - Product name: Ignite
 - Visual brand: ignite.
-- Version: 0.1.0-alpha
+- Version: 0.2.0-alpha
 - Tagline: Every launch begins with a gesture.
 - Attribution: An open-source experiment by weblwk.
-- Status: Early Development / Alpha. Phases 0–5 are in the published `0.1.0-alpha`; Phase 6 is implemented on the review branch. Phases 7–8 remain in the roadmap.
+- Status: Early Development / Alpha. Phases 0–6 are included in `0.2.0-alpha`. Phase 7 production hardening and Phase 8 event readiness remain ahead.
 
 ## Product overview
 
@@ -137,7 +137,7 @@ The maintainer manually tested Display-owned Live Mode with a real webcam in ful
 
 ## Roadmap
 
-- Phase 6: themes, customization, and showcase presets; implemented on the review branch.
+- Phase 6: themes, customization, and showcase presets; included in `0.2.0-alpha`.
 - Phase 7: performance, recovery, and broader hardware validation.
 - Phase 8: release and event-readiness validation.
 

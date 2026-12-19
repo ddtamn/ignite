@@ -8,13 +8,13 @@
 
 ## Later project status
 
-Phase 6 themes, customization, and showcase presets are implemented on the review branch. They remain presentation and Operator configuration work on top of the Display-owned runtime and do not change this ADR's runtime ownership decision. Phases 7–8 have not started.
+Phase 6 themes, customization, and showcase presets are included in `0.2.0-alpha`. They remain presentation and Operator configuration work on top of the Display-owned runtime and do not change this ADR's runtime ownership decision. Phase 7 hardening is authorized separately and does not change this ADR unless new evidence requires a material architecture decision.
 
 ## Decision
 
 Production `/display` owns the single live runtime. `/operator` remains the configuration, monitoring, and remote-command surface. The maintainer approved Option B after testing the Display-owned PoC with a real webcam in fullscreen, then manually tested the migrated production runtime with a real webcam in fullscreen and reported that interaction worked.
 
-When this ADR was accepted, Phase 6–8 remained paused. Phase 6 was later authorized separately. This decision does not approve a backend, desktop wrapper, second ceremony controller, or general production-readiness claim.
+When this ADR was accepted, Phase 6–8 remained paused. Phase 6 was later completed and released separately; Phase 7 hardening is also authorized separately. This decision does not approve a backend, desktop wrapper, second ceremony controller, or general production-readiness claim.
 
 ## Observed problem and evidence
 
@@ -89,4 +89,4 @@ Automated migration verification passed before the maintainer's hardware test: 1
 
 ## Outcome
 
-Option B is accepted and implemented. The primary production fullscreen webcam retest is **PASS** based on the maintainer's report. Full hardware compatibility, commercial event readiness, and Phases 6–8 are not approved by this ADR.
+Option B is accepted and implemented. The primary production fullscreen webcam retest is **PASS** based on the maintainer's report. This ADR records runtime ownership; it does not certify full hardware compatibility or commercial event readiness. Phase 6 and Phase 7 were authorized separately.

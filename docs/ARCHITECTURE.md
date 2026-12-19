@@ -1,7 +1,7 @@
 # Ignite Architecture
 
 - Version: 0.3
-- Status: Display-owned runtime and three-theme presentation system implemented. Phase 6 is on the review branch. The maintainer reported a real-webcam fullscreen PASS on one production setup on 2026-12-19. Broader hardware and commercial-event readiness remain unvalidated.
+- Status: Display-owned runtime and three-theme presentation system included in `0.2.0-alpha`. The maintainer reported a real-webcam fullscreen PASS on one production setup on 2026-12-19 and successful direct Phase 6 testing. Broader hardware and commercial-event readiness remain unvalidated.
 - Current runtime decision: [ADR-0013](adr/0013-display-owned-runtime-evaluation.md).
 
 ## Principles
@@ -144,7 +144,7 @@ A same-tab checkpoint stores ceremony timing and launch identity only. It contai
 
 ## Verification status
 
-The maintainer reported that the migrated Display-owned Live Mode worked with a real webcam in fullscreen on one production setup on 2026-12-19. Automated tests pass, but they use fake camera/video and simulated visibility. Cross-browser, two-hand, external-monitor, long-soak, and commercial event readiness remain incomplete. Keep Phases 6–8 paused until those checks are recorded.
+The maintainer reported that the migrated Display-owned Live Mode worked with a real webcam in fullscreen on one production setup on 2026-12-19. Automated tests pass, but they use fake camera/video and simulated visibility. Cross-browser, two-hand, external-monitor, long-soak, and commercial event readiness remain incomplete. Phase 6 was later completed and included in `0.2.0-alpha`; Phase 7 hardening and Phase 8 event readiness remain incomplete.
 
 ## Architecture decision records
 

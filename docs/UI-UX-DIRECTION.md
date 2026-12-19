@@ -34,4 +34,4 @@ The Display owns the live camera and ceremony runtime. The Operator surface send
 
 ## Future work
 
-Phase 6 themes and showcase presets are implemented on the review branch. Later refinements should preserve the shared Display-owned runtime, event configuration, and `.weblwk` portability. Phase 7 performance and hardware hardening and Phase 8 event readiness remain future work.
+Phase 6 themes and showcase presets are included in `0.2.0-alpha`. Later refinements should preserve the shared Display-owned runtime, event configuration, and `.weblwk` portability. Phase 7 performance and hardware hardening and Phase 8 event readiness remain future work.

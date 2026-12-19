@@ -4,15 +4,15 @@
 
 An open-source interactive launch system powered by real-time hand tracking. Turn ordinary screens into touchless ceremonial experiences.
 
-Ignite is an early-development project at version `0.1.0-alpha`. It lets an operator prepare an event, calibrate activation zones, and run a launch ceremony on a regular monitor. The participants use a webcam and open-palm gestures. A touchscreen is not required.
+Ignite is an early-development project at version `0.2.0-alpha`. It lets an operator prepare an event, calibrate activation zones, and run a launch ceremony on a regular monitor. The participants use a webcam and open-palm gestures. A touchscreen is not required.
 
 Ignite is an open-source experiment by [weblwk](https://www.weblwk.id).
 
 ## Development status
 
-Phases 0–5 are implemented in the published `0.1.0-alpha`, including the Display-owned live runtime. Phase 6 is implemented on the `feat/phase-6-themes` branch for review and is not part of the alpha release. The maintainer has tested Live Mode with a real webcam while the Ceremony Display was fullscreen and confirmed that interaction worked.
+Phases 0–6 are included in the `0.2.0-alpha`, including the Display-owned live runtime and three built-in ceremony themes. The maintainer reports that Phase 6 worked in direct testing. Production Live Mode with a real webcam has also been tested successfully in fullscreen on one setup.
 
-The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phase 6 is awaiting review on this branch; Phases 7–8 remain on the roadmap.
+The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phase 7 production hardening and Phase 8 event-readiness validation remain ahead.
 
 ## Features
 
@@ -138,11 +138,11 @@ For offline event portability, export the event as `.weblwk` and import it into 
 
 ## Roadmap
 
-- Phase 6: themes, customization, and showcase presets (implemented on the review branch).
+- Phase 6: themes, customization, and showcase presets (included in `0.2.0-alpha`).
 - Phase 7: production hardening, performance and hardware validation.
 - Phase 8: release readiness and event-operation validation.
 
-Phases 7–8 have not started. Phase 6 is awaiting maintainer review and a separate release decision.
+Phase 7 focuses on production hardening. Phase 8 will address release and event-readiness validation.
 
 ## Contributing
 

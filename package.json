@@ -1,6 +1,6 @@
 {
 	"name": "ignite",
-	"version": "0.1.0-alpha",
+	"version": "0.2.0-alpha",
 	"description": "An open-source interactive launch system powered by real-time hand tracking. Turn ordinary screens into touchless ceremonial experiences.",
 	"author": "weblwk",
 	"license": "MIT",
