@@ -33,6 +33,7 @@ export interface RenderStyle {
 
 export interface ThemeRenderer {
 	readonly id: string;
+	attachContext(ctx: CanvasRenderingContext2D): void;
 	resize(width: number, height: number, dpr: number): void;
 	render(scene: RenderScene, nowMs: number, style: RenderStyle, quality: QualityLevel): void;
 	dispose(): void;
