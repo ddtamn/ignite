@@ -6,11 +6,15 @@
 - Broader hardware/event readiness: **PENDING**
 - Related: ADR-0001, ADR-0003, ADR-0007, ADR-0010, ADR-0011
 
+## Later project status
+
+Phase 6 themes, customization, and showcase presets are implemented on the review branch. They remain presentation and Operator configuration work on top of the Display-owned runtime and do not change this ADR's runtime ownership decision. Phases 7–8 have not started.
+
 ## Decision
 
 Production `/display` owns the single live runtime. `/operator` remains the configuration, monitoring, and remote-command surface. The maintainer approved Option B after testing the Display-owned PoC with a real webcam in fullscreen, then manually tested the migrated production runtime with a real webcam in fullscreen and reported that interaction worked.
 
-Phase 6–8 remain paused. This decision does not approve a backend, desktop wrapper, second ceremony controller, or general production-readiness claim.
+When this ADR was accepted, Phase 6–8 remained paused. Phase 6 was later authorized separately. This decision does not approve a backend, desktop wrapper, second ceremony controller, or general production-readiness claim.
 
 ## Observed problem and evidence
 

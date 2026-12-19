@@ -42,6 +42,7 @@ Keep each commit focused on one logical part. Do not combine unrelated formattin
 - Keep TypeScript strict and follow the existing Svelte 5 patterns and Biome formatting.
 - Reuse the existing TrackingProvider, ActivationEngine, CeremonyEngine, and media components.
 - `/display` is the single live runtime owner. Do not add a second camera stream, inference pipeline, or CeremonyEngine.
+- New presentation themes must follow the [Theme Customization Guide](docs/THEME-CUSTOMIZATION-GUIDE.md), implement the shared renderer contract, and leave ceremony rules in the existing domain/engine modules.
 - `/operator` sends commands and validated configuration through the versioned BroadcastChannel protocol. Commands need acknowledgements, sequence checks, and idempotency.
 - Preserve the approved commitment point: a completed hold starts countdown; hand release, camera loss, and tick gaps do not cancel a committed countdown. Cancel and Emergency Stop remain explicit interventions.
 - Do not change the `.weblwk` extension or bundle schema without a backward-compatible migration and discussion first.

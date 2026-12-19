@@ -14,7 +14,7 @@ Simulated visibility changes and fake camera input are not proof of real browser
 
 ### Unit and integration
 
-Vitest covers domain schemas and transitions, ActivationEngine/CeremonyEngine, hold and commitment safety, tracking geometry/gesture/continuity/stale protection, MediaPipe-facing pipeline contracts, Display/Operator protocol, snapshot sequence handling, IndexedDB and event import/export, video playback planning, and diagnostic report privacy.
+Vitest covers domain schemas and transitions, ActivationEngine/CeremonyEngine, hold and commitment safety, tracking geometry/gesture/continuity/stale protection, MediaPipe-facing pipeline contracts, Display/Operator protocol, snapshot sequence handling, IndexedDB and event import/export, video playback planning, diagnostic report privacy, theme registry/palette/showcase presets, renderer selection, and the READY-only active-theme guard.
 
 Run:
 
@@ -24,7 +24,7 @@ pnpm exec vitest run
 
 ### Browser components and end-to-end
 
-Playwright covers Operator/Display startup and reconnect, exclusive runtime ownership, command ACK/deduplication, camera lifecycle/handoff, Demo and simulated tracking, hold/countdown/launch, reset/emergency behavior, video preflight and direct Reveal, playback deduplication/final-frame retention, invalid-video fallback, event portability, and dashboard color mode.
+Playwright covers Operator/Display startup and reconnect, exclusive runtime ownership, command ACK/deduplication, camera lifecycle/handoff, Demo and simulated tracking, hold/countdown/launch, reset/emergency behavior, video preflight and direct Reveal, playback deduplication/final-frame retention, invalid-video fallback, event portability, dashboard color mode, additive showcase creation/duplication/export, Appearance theme/palette persistence, simulated state previews, and a theme-enabled Demo Mode ceremony.
 
 The E2E harness uses a fake camera and creates a synthetic video at test time. Tests verify browser logic; they do not establish hardware tracking or fullscreen lifecycle behavior.
 
@@ -76,7 +76,20 @@ Every runtime or ceremony change should preserve coverage for:
 - Hold commitment, monotonic countdown, hand release after commitment, Cancel, Emergency Stop, and Reset.
 - Native Reveal when no valid video is configured.
 - Direct fullscreen Video Reveal when video is valid, with no native overlay, one playback per launch, audio ownership, final-frame retention, reset, emergency stop, fallback, and reload/reconnect deduplication.
+- Signature, Corporate, and Energy registry mappings; distinct Canvas 2D scene rendering; light/dark Corporate palettes; organizer logo rendering; and preview isolation from the authoritative ceremony state.
+- Active theme changes are rejected outside READY. Showcase presets create new events without modifying the previously active event.
 - Offline event portability and local runtime assets.
+
+## Phase 6 visual review
+
+Review all three themes at 1920 × 1080 and 1366 × 768 in Appearance's simulated preview, then on the production Display in Demo Mode. Cover Standby, actual simulated zone entry/hold, COUNTDOWN, Launch, and Native Reveal. Confirm the sample preset can be edited, duplicated, and exported. Confirm Video Reveal still covers every theme with no overlay. Label these as automated/simulated unless a physical webcam and display were used.
+
+### Phase 6 local review — 19 Dec 2026
+
+- Full verification passed: 22 Vitest files / 194 unit and integration tests; 26/26 Chromium Playwright E2E tests; `pnpm check` with 0 errors and 0 warnings; `pnpm lint`; and `pnpm build` using the static adapter.
+- Biome reported one informational deprecation notice for the existing `linter.rules.recommended` key; lint completed with no findings.
+- Reviewed the local production build in Chromium: Signature, Corporate dark, and Energy in simulated holding and native reveal at 1920 × 1080, and countdown at 1366 × 768; Corporate light was also reviewed at 1920 × 1080. The countdown previews showed only the countdown focal point.
+- This visual pass used Appearance's simulated scene data. It is not real-camera, projector, videowall, or fullscreen hardware validation.
 
 ## Real hardware validation
 

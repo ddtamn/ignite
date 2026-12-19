@@ -12,6 +12,7 @@ This index links to the public Ignite product, architecture, operations, and tes
 - [Testing strategy](TESTING-STRATEGY.md)
 - [Implementation status and roadmap](IMPLEMENTATION-PLAN.md)
 - [UI direction](UI-UX-DIRECTION.md)
+- [Theme customization guide](THEME-CUSTOMIZATION-GUIDE.md)
 
 ## Architecture decisions
 

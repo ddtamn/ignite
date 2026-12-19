@@ -10,13 +10,15 @@ Ignite is an open-source experiment by [weblwk](https://www.weblwk.id).
 
 ## Development status
 
-Phases 0–5 are implemented, including the Display-owned live runtime. The maintainer has tested Live Mode with a real webcam while the Ceremony Display was fullscreen and confirmed that interaction worked.
+Phases 0–5 are implemented in the published `0.1.0-alpha`, including the Display-owned live runtime. Phase 6 is implemented on the `feat/phase-6-themes` branch for review and is not part of the alpha release. The maintainer has tested Live Mode with a real webcam while the Ceremony Display was fullscreen and confirmed that interaction worked.
 
-The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phases 6–8 remain on the roadmap.
+The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phase 6 is awaiting review on this branch; Phases 7–8 remain on the roadmap.
 
 ## Features
 
 - Live hand tracking with MediaPipe in a local Web Worker.
+- Three distinct Canvas 2D themes: Signature, Corporate, and Energy, with color presets and simulated state previews in Appearance.
+- Three editable event showcase presets that can be duplicated, tried in Demo Mode, and exported.
 - One-to-one hand-to-zone assignment, open-palm validation, configurable hold and tracking-loss grace.
 - A commitment point: after all required zones finish their hold, countdown continues without tracking. The operator can still Cancel or use Emergency Stop.
 - Display-owned camera, tracking, ceremony state, timer, rendering, audio and video playback. The Operator Dashboard sends commands and receives state.
@@ -136,11 +138,11 @@ For offline event portability, export the event as `.weblwk` and import it into 
 
 ## Roadmap
 
-- Phase 6: additional themes and showcase refinement.
+- Phase 6: themes, customization, and showcase presets (implemented on the review branch).
 - Phase 7: production hardening, performance and hardware validation.
 - Phase 8: release readiness and event-operation validation.
 
-These phases have not started in this alpha preparation.
+Phases 7–8 have not started. Phase 6 is awaiting maintainer review and a separate release decision.
 
 ## Contributing
 

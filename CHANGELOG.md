@@ -2,6 +2,13 @@
 
 All notable changes to Ignite are recorded here. This project is in alpha, so behavior and file formats may change with a documented migration.
 
+## Unreleased — Phase 6
+
+- Added the Signature, Corporate, and Energy stage themes behind a shared renderer registry.
+- Added light/dark Corporate and event color presets, organizer logo management, and simulated previews for ceremony states.
+- Added three editable showcase event presets without replacing user-created events.
+- Theme selection is blocked while the active ceremony is outside READY; ceremony authority, countdown commitment, and Video Reveal behavior remain shared.
+
 ## 0.1.0-alpha — initial alpha release
 
 > Early Development: Phases 0–5 are implemented. The maintainer has manually tested production Live Mode with a real webcam in fullscreen on one setup. The full hardware/browser matrix and commercial event operation have not been fully validated. Phases 6–8 remain on the roadmap.
