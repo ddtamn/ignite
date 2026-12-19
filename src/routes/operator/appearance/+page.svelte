@@ -2,11 +2,24 @@
 	import { Badge, Button } from 'kumo-svelte';
 	import { onMount } from 'svelte';
 	import ThemeStage from '#lib/components/ThemeStage.svelte';
+	import { zoneDefaults } from '#lib/domain/defaults.js';
 	import type { EventProfile, ThemeId } from '#lib/domain/types.js';
+import type { DisplayZoneSnapshot } from '#lib/comms/protocol.js';
+	import { THEME_PALETTE_PRESETS } from '#lib/domain/showcase-presets.js';
+	import { THEME_DEFINITIONS } from '#lib/themes/registry.js';
 	import { describeVideoError, type VideoStatus } from '#lib/media/video-status.js';
 	import { getOperatorRuntime } from '#lib/operator/context.js';
 
 	const runtime = getOperatorRuntime();
+type ThemePreviewState = 'READY' | 'HOLDING' | 'COUNTDOWN' | 'LAUNCHING' | 'REVEALED';
+
+const THEME_PREVIEW_STATES: ReadonlyArray<{ id: ThemePreviewState; label: string }> = [
+	{ id: 'READY', label: 'Standby' },
+	{ id: 'HOLDING', label: 'Activation' },
+	{ id: 'COUNTDOWN', label: 'Countdown' },
+	{ id: 'LAUNCHING', label: 'Launch' },
+	{ id: 'REVEALED', label: 'Native Reveal' }
+];
 
 	let draft = $state<EventProfile | null>(null);
 	let dirty = $state(false);
@@ -14,16 +27,49 @@
 	let statusMessage = $state<string | null>(null);
 	let errorMessage = $state<string | null>(null);
 	let logoUrl = $state<string | null>(null);
+	let organizerLogoUrl = $state<string | null>(null);
 	let backgroundUrl = $state<string | null>(null);
 	let mediaUrl = $state<string | null>(null);
 	let videoStatus = $state<VideoStatus>({ readiness: 'unconfigured' });
 	let previewVideo = $state<HTMLVideoElement | null>(null);
 	let testingVideo = $state(false);
-	let uploading = $state<'logo' | 'background' | 'media' | null>(null);
+	let uploading = $state<'logo' | 'organizer' | 'background' | 'media' | null>(null);
+	let themePreviewState = $state<ThemePreviewState>('READY');
 	let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
 	let logoInput = $state<HTMLInputElement | null>(null);
+	let organizerInput = $state<HTMLInputElement | null>(null);
 	let backgroundInput = $state<HTMLInputElement | null>(null);
 	let mediaInput = $state<HTMLInputElement | null>(null);
+	const themeEditable = $derived(runtime.ceremonyState.name === 'READY');
+	const selectedThemeName = $derived(
+		THEME_DEFINITIONS.find((theme) => theme.id === draft?.theme.themeId)?.name ?? 'Signature'
+	);
+	const selectedPalettePresetId = $derived.by(() => {
+		const current = draft;
+		if (!current) return 'custom';
+		return (
+			THEME_PALETTE_PRESETS.find(
+				(preset) =>
+					preset.themeId === current.theme.themeId &&
+					preset.backgroundColor === current.branding.backgroundColor &&
+					preset.primaryAccent === current.branding.primaryAccent &&
+					preset.secondaryAccent === current.branding.secondaryAccent
+			)?.id ?? 'custom'
+		);
+	});
+	const previewZones = $derived<DisplayZoneSnapshot[]>(
+		draft
+			? zoneDefaults(draft.ceremony.zoneCount).map((zone, index) => ({
+					...zone,
+					id: `preview-zone-${index + 1}`,
+					occupied: themePreviewState === 'HOLDING',
+					...(themePreviewState === 'HOLDING'
+						? { handPos: { x: zone.x, y: zone.y } }
+						: {})
+				}))
+			: []
+	);
+	const previewHoldProgress = $derived(themePreviewState === 'HOLDING' ? 0.64 : 0);
 
 	onMount(() => {
 		const source = runtime.activeEvent;
@@ -32,9 +78,12 @@
 		draft = event;
 		let cancelled = false;
 		(async () => {
-			const [logo, bg, media] = await Promise.all([
+			const [logo, organizerLogo, bg, media] = await Promise.all([
 				event.branding.eventLogoAssetId
 					? runtime.getAssetUrl(event.branding.eventLogoAssetId)
+					: Promise.resolve(null),
+				event.branding.organizerLogoAssetId
+					? runtime.getAssetUrl(event.branding.organizerLogoAssetId)
 					: Promise.resolve(null),
 				event.branding.backgroundAssetId
 					? runtime.getAssetUrl(event.branding.backgroundAssetId)
@@ -43,6 +92,7 @@
 			]);
 			if (cancelled) return;
 			logoUrl = logo;
+			organizerLogoUrl = organizerLogo;
 			backgroundUrl = bg;
 			mediaUrl = media;
 			if (event.launch.mediaKind === 'video' && event.launch.mediaAssetId) {
@@ -79,6 +129,13 @@
 		logoInput = node;
 		return () => {
 			if (logoInput === node) logoInput = null;
+		};
+	}
+
+	function attachOrganizerInput(node: HTMLInputElement): () => void {
+		organizerInput = node;
+		return () => {
+			if (organizerInput === node) organizerInput = null;
 		};
 	}
 
@@ -133,13 +190,23 @@
 	}
 
 	function selectTheme(themeId: ThemeId): void {
-		if (!draft || themeId !== 'signature') return;
+		if (!draft || !themeEditable) return;
 		draft.theme.themeId = themeId;
 		markDirty();
 	}
 
+	function applyPalettePreset(presetId: string): void {
+		const preset = THEME_PALETTE_PRESETS.find((item) => item.id === presetId);
+		if (!draft || !preset || !themeEditable) return;
+		draft.theme.themeId = preset.themeId;
+		draft.branding.backgroundColor = preset.backgroundColor;
+		draft.branding.primaryAccent = preset.primaryAccent;
+		draft.branding.secondaryAccent = preset.secondaryAccent;
+		markDirty();
+	}
+
 	async function upload(
-		kind: 'logo' | 'background' | 'media',
+		kind: 'logo' | 'organizer' | 'background' | 'media',
 		file: File | undefined
 	): Promise<void> {
 		if (!draft || !file) return;
@@ -159,6 +226,8 @@
 		}
 		if (kind === 'logo') {
 			draft.branding.eventLogoAssetId = result.assetId;
+		} else if (kind === 'organizer') {
+			draft.branding.organizerLogoAssetId = result.assetId;
 		} else if (kind === 'background') {
 			draft.branding.backgroundAssetId = result.assetId;
 		} else {
@@ -168,6 +237,7 @@
 		markDirty();
 		const url = await runtime.getAssetUrl(result.assetId);
 		if (kind === 'logo') logoUrl = url;
+		else if (kind === 'organizer') organizerLogoUrl = url;
 		else if (kind === 'background') backgroundUrl = url;
 		else {
 			mediaUrl = url;
@@ -176,11 +246,14 @@
 		statusMessage = `Asset ${file.name} tersimpan dan dipakai di reveal.`;
 	}
 
-	function clearAsset(kind: 'logo' | 'background' | 'media'): void {
+	function clearAsset(kind: 'logo' | 'organizer' | 'background' | 'media'): void {
 		if (!draft) return;
 		if (kind === 'logo') {
 			delete draft.branding.eventLogoAssetId;
 			logoUrl = null;
+		} else if (kind === 'organizer') {
+			delete draft.branding.organizerLogoAssetId;
+			organizerLogoUrl = null;
 		} else if (kind === 'background') {
 			delete draft.branding.backgroundAssetId;
 			backgroundUrl = null;
@@ -231,30 +304,51 @@
 			<section class="border border-neutral-200 bg-white p-3">
 				<h2 class="text-sm font-semibold">Theme</h2>
 				<div class="mt-2 space-y-2">
-					<label class="flex cursor-pointer items-start gap-2 rounded-md border border-neutral-900 p-2.5 text-xs">
-						<input
-							type="radio"
-							name="theme"
-							checked={draft.theme.themeId === 'signature'}
-							data-testid="theme-signature"
-							onchange={() => selectTheme('signature')}
-						/>
-						<span>
-							<span class="block font-semibold">Signature</span>
-							<span class="mt-0.5 block text-neutral-600">
-								Galeri gelap, partikel debu tulang, ring tipis dengan ikon telapak, tirai cahaya saat launch.
+					{#each THEME_DEFINITIONS as theme (theme.id)}
+						<label
+							class={[
+								'flex items-start gap-2 rounded-md border p-2.5 text-xs',
+								themeEditable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
+								draft.theme.themeId === theme.id
+									? 'border-neutral-900 bg-neutral-50'
+									: 'border-neutral-200'
+							]}
+						>
+							<input
+								type="radio"
+								name="theme"
+								checked={draft.theme.themeId === theme.id}
+								disabled={!themeEditable}
+								data-testid={`theme-${theme.id}`}
+								onchange={() => selectTheme(theme.id)}
+							/>
+							<span>
+								<span class="block font-semibold">{theme.name}</span>
+								<span class="mt-0.5 block text-neutral-600">{theme.description}</span>
 							</span>
-						</span>
-					</label>
-					<div class="rounded-md border border-neutral-200 p-2.5 text-xs text-neutral-600">
-						<p class="font-semibold text-neutral-800">Corporate <span class="font-normal">(Phase 6)</span></p>
-						<p class="mt-0.5">Belum tersedia di build ini. Theme Corporate dan Energy dikerjakan pada Phase 6.</p>
-					</div>
-					<div class="rounded-md border border-neutral-200 p-2.5 text-xs text-neutral-600">
-						<p class="font-semibold text-neutral-800">Energy <span class="font-normal">(Phase 6)</span></p>
-						<p class="mt-0.5">Belum tersedia di build ini.</p>
-					</div>
+						</label>
+					{/each}
 				</div>
+
+				<label class="mt-3 block border-t border-neutral-200 pt-3 text-xs font-medium text-neutral-700">
+					Palette tema
+					<select
+						class="mt-1 h-9 w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
+						value={selectedPalettePresetId}
+						disabled={!themeEditable}
+						data-testid="theme-palette-preset"
+						onchange={(event) => applyPalettePreset((event.currentTarget as HTMLSelectElement).value)}
+					>
+						<option value="custom">Warna kustom</option>
+						{#each THEME_PALETTE_PRESETS as preset (preset.id)}
+							<option value={preset.id}>{preset.name}</option>
+						{/each}
+					</select>
+				</label>
+				<p class="mt-1 text-[11px] text-neutral-600">
+					Corporate mendukung latar terang atau gelap. Warna dapat disesuaikan setelah preset dipilih.
+					Theme hanya dapat diganti saat seremoni READY.
+				</p>
 
 				<div class="mt-3 border-t border-neutral-200 pt-3">
 					<label class="block text-xs font-medium text-neutral-700">
@@ -279,9 +373,9 @@
 							onchange={markDirty}
 						>
 							<option value="auto">Auto (adaptif)</option>
-							<option value="low">Low (350 partikel)</option>
-							<option value="balanced">Balanced (900 partikel)</option>
-							<option value="high">High (1800 partikel)</option>
+							<option value="low">Low</option>
+							<option value="balanced">Balanced</option>
+							<option value="high">High</option>
 						</select>
 					</label>
 				</div>
@@ -387,6 +481,47 @@
 					</div>
 					{#if logoUrl}
 						<img src={logoUrl} alt="Preview logo event" class="h-12 max-w-40 object-contain" />
+					{/if}
+					<div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2">
+						<div>
+							<p class="font-medium text-neutral-800">Logo organizer (opsional)</p>
+							<p class="text-[11px] text-neutral-600">
+								PNG, JPG, WebP. Maksimum 8 MB. Tampil kecil pada Native Reveal.
+							</p>
+						</div>
+						<div class="flex gap-1.5">
+							{#if draft.branding.organizerLogoAssetId}
+								<Button size="sm" variant="secondary" onclick={() => clearAsset('organizer')}>Hapus</Button>
+							{/if}
+							<Button
+								size="sm"
+								variant="secondary"
+								disabled={uploading === 'organizer'}
+								onclick={() => organizerInput?.click()}
+							>
+								{uploading === 'organizer' ? 'Mengunggah...' : 'Pilih file'}
+							</Button>
+							<input
+								{@attach attachOrganizerInput}
+								type="file"
+								accept="image/png,image/jpeg,image/webp"
+								class="hidden"
+								aria-label="Pilih file logo organizer"
+								data-testid="upload-organizer-logo"
+								onchange={(event) => {
+									const input = event.currentTarget as HTMLInputElement;
+									void upload('organizer', input.files?.[0]);
+									input.value = '';
+								}}
+							/>
+						</div>
+					</div>
+					{#if organizerLogoUrl}
+						<img
+							src={organizerLogoUrl}
+							alt="Preview logo organizer"
+							class="h-10 max-w-36 object-contain"
+						/>
 					{/if}
 					<div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2">
 						<div>
@@ -508,31 +643,53 @@
 			<section class="border border-neutral-200 bg-white p-3">
 				<div class="flex items-center justify-between gap-2">
 					<h2 class="text-sm font-semibold">Preview langsung</h2>
-					<Badge variant="info">Signature</Badge>
+					<Badge variant="info">{selectedThemeName}</Badge>
 				</div>
-				<div class="mt-2 grid gap-2">
+				<label class="mt-2 block text-xs font-medium text-neutral-700">
+					State simulasi
+					<select
+						class="mt-1 h-9 w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
+						bind:value={themePreviewState}
+						data-testid="theme-preview-state"
+					>
+						{#each THEME_PREVIEW_STATES as state (state.id)}
+							<option value={state.id}>{state.label}</option>
+						{/each}
+					</select>
+				</label>
+				<div class="mt-2">
 					<div>
-						<p class="mb-1 text-[11px] font-medium text-neutral-600">Standby</p>
-						<div class="aspect-video overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+						<div class="aspect-video overflow-hidden rounded-md border border-neutral-800 bg-neutral-950" data-testid="theme-preview">
 							<ThemeStage
 								event={draft}
-								state="READY"
+								state={themePreviewState}
+								zones={previewZones}
+								holdProgress={previewHoldProgress}
+								holdComplete={false}
+								countdownRemainingMs={themePreviewState === 'COUNTDOWN' ? 2400 : undefined}
+								launchElapsedMs={themePreviewState === 'LAUNCHING' ? 2200 : undefined}
+								revealElapsedMs={themePreviewState === 'REVEALED' ? 1200 : undefined}
 								quality="low"
 								preview={true}
 								logoUrl={logoUrl}
+								organizerLogoUrl={organizerLogoUrl}
 								backgroundUrl={backgroundUrl}
 							/>
 						</div>
 					</div>
-					<div>
-						<p class="mb-1 text-[11px] font-medium text-neutral-600">Reveal</p>
-						<div class="aspect-video overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+					<p class="mt-2 text-[11px] text-neutral-600">
+						Preview memakai data simulasi; tidak membuka kamera dan tidak mengubah state seremoni atau mengirim command ke Display.
+					</p>
+					<div class="mt-3 border-t border-neutral-200 pt-3">
+						<p class="mb-1 text-[11px] font-medium text-neutral-600">Native atau media reveal</p>
+						<div class="aspect-video overflow-hidden rounded-md border border-neutral-800 bg-neutral-950" data-testid="reveal-preview">
 							<ThemeStage
 								event={draft}
 								state="REVEALED"
 								quality="low"
 								preview={true}
 								logoUrl={logoUrl}
+								organizerLogoUrl={organizerLogoUrl}
 								backgroundUrl={backgroundUrl}
 								mediaUrl={mediaUrl}
 								mediaKind={draft.launch.mediaKind ?? null}
@@ -547,7 +704,7 @@
 					</div>
 				</div>
 				<p class="mt-2 text-[11px] text-neutral-600">
-					Perubahan warna dan teks langsung terlihat di preview. Simpan otomatis setelah berhenti mengubah.
+					Perubahan warna, logo, dan teks langsung terlihat. Simpan otomatis setelah berhenti mengubah.
 				</p>
 			</section>
 		</div>

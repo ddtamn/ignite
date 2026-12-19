@@ -2,10 +2,10 @@
 
 - Product name: Ignite
 - Visual brand: ignite.
-- Version: 0.1.0-alpha
+- Version: 0.2.0-alpha
 - Tagline: Every launch begins with a gesture.
 - Attribution: An open-source experiment by weblwk.
-- Status: Early Development / Alpha. Phases 0–5 are implemented. Phases 6–8 remain in the roadmap.
+- Status: Early Development / Alpha. Phases 0–6 are included in `0.2.0-alpha`. Phase 7 production hardening and Phase 8 event readiness remain ahead.
 
 ## Product overview
 
@@ -45,6 +45,18 @@ An event can configure its name, subtitle, organizer, colors, typography preset,
 Events and media are stored in browser IndexedDB. The existing `.weblwk` archive extension, `weblwk-ils` bundle identifier, and schema stay compatible with prior exports.
 
 Uploaded assets are validated by size, MIME, and file content. The current application limits are documented in the Appearance UI and operation guide; video duration and resolution are not hard-coded limits when the browser can decode the media.
+
+## Built-in themes and showcase presets
+
+Appearance offers three presentation themes. Each theme uses the same Display-owned ceremony state, tracking snapshots, activation rules, commitment point, and reveal selection:
+
+- **Signature:** dark monochrome, restrained particles, hand rings, and a cinematic launch.
+- **Corporate:** formal geometric framing, clear event typography, and editable light or dark brand colors.
+- **Energy:** controlled particle flow and waves that react to valid zone activity and converge during launch.
+
+Operators can choose a theme, apply a color preset, then adjust event colors, logos, background, effect intensity, and rendering quality. A simulated preview can show Standby, Activation, Countdown, Launch, and Native Reveal without opening a camera or changing CeremonyEngine state.
+
+Three fictional showcase presets are available from Events: Ignite — Signature Showcase, Corporate Launch Demo, and Energy Product Launch Demo. Adding a preset creates a new editable event; it never replaces or alters an existing event. Showcase events use the existing Demo Mode, duplicate, and `.weblwk` import/export workflows.
 
 ## Camera calibration and tracking
 
@@ -114,6 +126,10 @@ A low-resolution transient preview may be requested from the Display-owned strea
 - Video Reveal enters REVEALED directly at countdown zero, plays the configured video once, and retains the final frame until Reset.
 - Browser focus changes do not create a second runtime or camera stream.
 - Operators can import and export `.weblwk` events without losing configured assets.
+- All three built-in themes render each shared ceremony state with distinct visual composition and consume the same normalized Display snapshot.
+- Theme selection is available only when the ceremony is READY. Changing a theme does not change ceremony state, commitment, countdown, or launch identity.
+- Appearance preview uses simulated visual state only and does not acquire the camera, create a CeremonyEngine, or send Display commands.
+- Showcase presets add unique events without overwriting event or IndexedDB data. Presets can be edited, duplicated, used in Demo Mode, and exported.
 
 ## Development status
 
@@ -121,7 +137,7 @@ The maintainer manually tested Display-owned Live Mode with a real webcam in ful
 
 ## Roadmap
 
-- Phase 6: additional themes and showcase refinement.
+- Phase 6: themes, customization, and showcase presets; included in `0.2.0-alpha`.
 - Phase 7: performance, recovery, and broader hardware validation.
 - Phase 8: release and event-readiness validation.
 

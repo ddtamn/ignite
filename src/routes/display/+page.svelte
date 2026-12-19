@@ -70,6 +70,7 @@ interface CommittedRuntimeCheckpoint {
 	let renderQuality = $state<QualityLevel>('balanced');
 	let errorState = $state(false);
 	let logoUrl = $state<string | null>(null);
+	let organizerLogoUrl = $state<string | null>(null);
 	let backgroundUrl = $state<string | null>(null);
 	let mediaUrl = $state<string | null>(null);
 	let videoStatus = $state<VideoStatus>({ readiness: 'unconfigured' });
@@ -1002,6 +1003,7 @@ interface CommittedRuntimeCheckpoint {
 		if (!event || !db) return;
 		const key = [
 			event.branding.eventLogoAssetId ?? '',
+			event.branding.organizerLogoAssetId ?? '',
 			event.branding.backgroundAssetId ?? '',
 			event.launch.mediaAssetId ?? ''
 		].join('|');
@@ -1021,13 +1023,15 @@ interface CommittedRuntimeCheckpoint {
 				return null;
 			}
 		};
-		const [logo, bg, media] = await Promise.all([
+		const [logo, organizerLogo, bg, media] = await Promise.all([
 			resolve(event.branding.eventLogoAssetId),
+			resolve(event.branding.organizerLogoAssetId),
 			resolve(event.branding.backgroundAssetId),
 			resolve(event.launch.mediaAssetId)
 		]);
 		if (disposed) return;
 		logoUrl = logo?.url ?? null;
+		organizerLogoUrl = organizerLogo?.url ?? null;
 		backgroundUrl = bg?.url ?? null;
 		mediaUrl = media?.url ?? null;
 		if (event.launch.mediaKind === 'video' && event.launch.mediaAssetId) {
@@ -1329,6 +1333,7 @@ interface CommittedRuntimeCheckpoint {
 		quality={activeEvent?.theme.renderingQuality ?? 'balanced'}
 		safeStandby={safeStandby}
 		logoUrl={logoUrl}
+		organizerLogoUrl={organizerLogoUrl}
 		backgroundUrl={backgroundUrl}
 		mediaUrl={mediaUrl}
 		mediaKind={activeMediaKind}

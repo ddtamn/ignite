@@ -41,10 +41,13 @@ Do not use `file://`; same-origin communication and IndexedDB require an HTTP or
 ## Prepare an event
 
 1. Select or create the event in Operator.
-2. Set event name, activation-zone count/position, hold duration, countdown, reveal content, audio, and appearance.
-3. If using a reveal video, configure it in Appearance and wait for the Display's readiness preflight. Check duration, resolution if available, fit (Cover or Contain), and volume. Use Test Playback to preview; it does not change ceremony state.
-4. Resolve any warning before Arm. If the video cannot be prepared, remove/fix it to proceed with Native Reveal.
-5. Export the event as a `.weblwk` bundle and store a backup. Import the bundle on the event machine before rehearsal. Existing bundle identifiers remain compatible.
+2. In Appearance, choose Signature, Corporate, or Energy. An optional palette preset provides a starting point; adjust event colors, event/organizer logos, and background for the event.
+3. Use the Appearance preview selector to review Standby, Activation, Countdown, Launch, and Native Reveal. The preview uses simulated visuals, does not open a camera, and does not change ceremony state.
+4. In Events, use a showcase preset to add an editable Signature, Corporate, or Energy example. It creates a separate event; existing events remain unchanged. Rehearse it in Demo Mode before using Live Mode.
+5. Set event name, activation-zone count/position, hold duration, countdown, reveal content, audio, and rendering quality. Ceremony timing remains shared across themes.
+6. If using a reveal video, configure it in Appearance and wait for the Display's readiness preflight. Check duration, resolution if available, fit (Cover or Contain), and volume. Use Test Playback to preview; it does not change ceremony state.
+7. Resolve any warning before Arm. If the video cannot be prepared, remove/fix it to proceed with Native Reveal.
+8. Export the event as a `.weblwk` bundle and store a backup. Import the bundle on the event machine before rehearsal. Existing bundle identifiers remain compatible.
 
 Event branding stays configurable. Ignite does not force its wordmark, logo, headline, or colors onto an event.
 

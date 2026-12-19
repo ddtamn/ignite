@@ -4,19 +4,21 @@
 
 An open-source interactive launch system powered by real-time hand tracking. Turn ordinary screens into touchless ceremonial experiences.
 
-Ignite is an early-development project at version `0.1.0-alpha`. It lets an operator prepare an event, calibrate activation zones, and run a launch ceremony on a regular monitor. The participants use a webcam and open-palm gestures. A touchscreen is not required.
+Ignite is an early-development project at version `0.2.0-alpha`. It lets an operator prepare an event, calibrate activation zones, and run a launch ceremony on a regular monitor. The participants use a webcam and open-palm gestures. A touchscreen is not required.
 
 Ignite is an open-source experiment by [weblwk](https://www.weblwk.id).
 
 ## Development status
 
-Phases 0–5 are implemented, including the Display-owned live runtime. The maintainer has tested Live Mode with a real webcam while the Ceremony Display was fullscreen and confirmed that interaction worked.
+Phases 0–6 are included in the `0.2.0-alpha`, including the Display-owned live runtime and three built-in ceremony themes. The maintainer reports that Phase 6 worked in direct testing. Production Live Mode with a real webcam has also been tested successfully in fullscreen on one setup.
 
-The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phases 6–8 remain on the roadmap.
+The project remains in alpha. The full hardware and browser matrix, long-duration operation, two-hand accuracy across conditions, and readiness for commercial events have not been fully validated. Phase 7 production hardening and Phase 8 event-readiness validation remain ahead.
 
 ## Features
 
 - Live hand tracking with MediaPipe in a local Web Worker.
+- Three distinct Canvas 2D themes: Signature, Corporate, and Energy, with color presets and simulated state previews in Appearance.
+- Three editable event showcase presets that can be duplicated, tried in Demo Mode, and exported.
 - One-to-one hand-to-zone assignment, open-palm validation, configurable hold and tracking-loss grace.
 - A commitment point: after all required zones finish their hold, countdown continues without tracking. The operator can still Cancel or use Emergency Stop.
 - Display-owned camera, tracking, ceremony state, timer, rendering, audio and video playback. The Operator Dashboard sends commands and receives state.
@@ -136,11 +138,11 @@ For offline event portability, export the event as `.weblwk` and import it into 
 
 ## Roadmap
 
-- Phase 6: additional themes and showcase refinement.
+- Phase 6: themes, customization, and showcase presets (included in `0.2.0-alpha`).
 - Phase 7: production hardening, performance and hardware validation.
 - Phase 8: release readiness and event-operation validation.
 
-These phases have not started in this alpha preparation.
+Phase 7 focuses on production hardening. Phase 8 will address release and event-readiness validation.
 
 ## Contributing
 

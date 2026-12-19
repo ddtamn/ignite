@@ -4,12 +4,13 @@
 		CeremonyStateName,
 		EventProfile,
 		QualityLevel,
-		RenderingQuality
+		RenderingQuality,
+		ThemeId
 	} from '#lib/domain/types.js';
 	import type { DisplayZoneSnapshot } from '#lib/comms/protocol.js';
 	import type { VideoStatus } from '#lib/media/video-status.js';
 	import { planVideoPlayback } from '#lib/media/video-playback.js';
-	import { SignatureRenderer } from '#lib/themes/signature.js';
+	import { createThemeRenderer } from '#lib/themes/registry.js';
 	import type { RenderScene, StageScene } from '#lib/themes/types.js';
 
 	let {
@@ -27,6 +28,7 @@
 		safeStandby = false,
 		preview = false,
 		logoUrl = null,
+		organizerLogoUrl = null,
 		backgroundUrl = null,
 		mediaUrl = null,
 		mediaKind = null,
@@ -54,6 +56,7 @@
 		safeStandby?: boolean;
 		preview?: boolean;
 		logoUrl?: string | null;
+		organizerLogoUrl?: string | null;
 		backgroundUrl?: string | null;
 		mediaUrl?: string | null;
 		mediaKind?: 'image' | 'video' | null;
@@ -72,7 +75,7 @@
 	let canvas: HTMLCanvasElement | null = null;
 	let videoElement = $state<HTMLVideoElement | null>(null);
 	let ctx: CanvasRenderingContext2D | null = null;
-	let renderer: SignatureRenderer | null = null;
+	let renderer: (ReturnType<typeof createThemeRenderer>) | null = null;
 	let rafId = 0;
 	let resizeObserver: ResizeObserver | null = null;
 	let cssWidth = 0;
@@ -205,7 +208,14 @@
 
 	function frame(now: number): void {
 		rafId = requestAnimationFrame(frame);
-		if (!canvas || !renderer || !ctx) return;
+		if (!canvas || !container || !ctx) return;
+		const activeTheme = (event?.theme.themeId ?? 'signature') as ThemeId;
+		if (renderer?.id !== activeTheme) {
+			renderer?.dispose();
+			renderer = createThemeRenderer(activeTheme);
+			renderer.attachContext(ctx);
+		}
+		if (!renderer) return;
 		if (!container) return;
 		const rect = container.getBoundingClientRect();
 		if (Math.round(rect.width) !== cssWidth || Math.round(rect.height) !== cssHeight) {
@@ -447,7 +457,7 @@
 		}
 		ctx = canvas.getContext('2d', { alpha: false });
 		if (!ctx) return;
-		renderer = new SignatureRenderer();
+		renderer = createThemeRenderer(event?.theme.themeId ?? 'signature');
 		renderer.attachContext(ctx);
 		measure();
 		canvas.width = Math.max(1, Math.round(cssWidth * cssDpr));
@@ -479,6 +489,7 @@
 	data-scene={safeStandby ? 'safe' : scene}
 	data-state={safeStandby ? 'SAFE' : ceremonyState}
 	data-video-reveal={videoOnlyActive}
+	data-theme={event?.theme.themeId ?? 'signature'}
 	style:--stage-bg={palette.background}
 	style:--stage-accent={palette.accent}
 	style:--stage-ink={palette.ink}
@@ -554,6 +565,9 @@
 			{:else}
 				<h1 class="event-name">Ignite</h1>
 			{/if}
+			{#if organizerLogoUrl}
+				<img class="organizer-logo" src={organizerLogoUrl} alt={event?.organizer ?? 'Organizer logo'} />
+			{/if}
 		</div>
 	{:else if scene === 'zones'}
 		{#if ceremonyState === 'COUNTDOWN'}
@@ -586,6 +600,9 @@
 			<h1 class="headline">{event?.launch.headline ?? 'Every launch begins with a gesture.'}</h1>
 			{#if event?.launch.description || event?.subtitle}
 				<p class="event-subtitle reveal-subtitle">{event?.launch.description || event?.subtitle}</p>
+			{/if}
+			{#if organizerLogoUrl}
+				<img class="organizer-logo reveal-organizer-logo" src={organizerLogoUrl} alt={event?.organizer ?? 'Organizer logo'} />
 			{/if}
 			{#if mediaUrl && mediaKind !== 'video'}
 				<img class="reveal-media" src={mediaUrl} alt="Media reveal" />
@@ -689,6 +706,16 @@
 		width: auto;
 		max-width: 42cqw;
 		object-fit: contain;
+	}
+
+	.organizer-logo {
+		display: block;
+		width: auto;
+		max-width: 24cqw;
+		max-height: 5cqh;
+		margin-top: 2.2cqh;
+		object-fit: contain;
+		opacity: 0.76;
 	}
 
 	.reveal-logo {
@@ -844,6 +871,62 @@
 
 	.reveal-subtitle {
 		margin-top: 2.6cqh;
+	}
+
+	.reveal-organizer-logo {
+		position: absolute;
+		right: 5cqw;
+		bottom: 5cqh;
+		max-width: 20cqw;
+		max-height: 4cqh;
+		margin: 0;
+	}
+
+	.stage[data-theme='corporate'] .wordmark {
+		font-weight: 500;
+		letter-spacing: -0.015em;
+	}
+
+	.stage[data-theme='corporate'] .event-name {
+		max-width: 44ch;
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	.stage[data-theme='corporate'] .countdown-focal {
+		font-size: clamp(88px, 36cqh, 440px);
+		font-weight: 500;
+		letter-spacing: 0.015em;
+		text-shadow: none;
+	}
+
+	.stage[data-theme='corporate'] .headline {
+		max-width: 23ch;
+		font-weight: 500;
+		letter-spacing: -0.025em;
+	}
+
+	.stage[data-theme='energy'] .wordmark {
+		font-weight: 700;
+		letter-spacing: -0.07em;
+	}
+
+	.stage[data-theme='energy'] .event-name {
+		font-weight: 600;
+		letter-spacing: -0.035em;
+	}
+
+	.stage[data-theme='energy'] .countdown-focal {
+		color: var(--stage-accent);
+		font-weight: 700;
+		text-shadow: 0 0 0.22em color-mix(in srgb, var(--stage-accent) 24%, transparent);
+	}
+
+	.stage[data-theme='energy'] .headline {
+		max-width: 15ch;
+		font-weight: 700;
+		letter-spacing: -0.055em;
+		text-shadow: 0 0 0.12em color-mix(in srgb, var(--stage-accent) 16%, transparent);
 	}
 
 	@keyframes stage-fade-in {

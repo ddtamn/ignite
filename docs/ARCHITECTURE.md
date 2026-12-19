@@ -1,7 +1,7 @@
 # Ignite Architecture
 
-- Version: 0.2
-- Status: Display-owned runtime implemented. The maintainer reported a real-webcam fullscreen PASS on one production setup on 2026-12-19. Broader hardware and commercial-event readiness remain unvalidated.
+- Version: 0.3
+- Status: Display-owned runtime and three-theme presentation system included in `0.2.0-alpha`. The maintainer reported a real-webcam fullscreen PASS on one production setup on 2026-12-19 and successful direct Phase 6 testing. Broader hardware and commercial-event readiness remain unvalidated.
 - Current runtime decision: [ADR-0013](adr/0013-display-owned-runtime-evaluation.md).
 
 ## Principles
@@ -12,6 +12,7 @@
 4. Stale or out-of-order tracking frames never add hold progress.
 5. Browser visibility and focus are diagnostics, not ceremony guards.
 6. Native Reveal and Video Reveal share the same commitment and recovery semantics.
+7. Themes are presentation-only; they do not own ceremony state, camera access, or activation rules.
 
 ## System context
 
@@ -77,6 +78,14 @@ After commitment, hands are no longer required. Hand release/loss, camera fault,
 
 At COUNTDOWN, Display hides hands, zones, scanning, hold progress, and tracking instructions. The number is the focal point.
 
+## Theme rendering boundary
+
+`ThemeStage` selects a renderer from `src/lib/themes/registry.ts` using the event's `themeId`. Every renderer implements the shared `ThemeRenderer` lifecycle and consumes the same normalized `RenderScene`, `RenderStyle`, and `QualityLevel`. Signature preserves the original renderer; Corporate and Energy provide separate visual compositions. A theme renderer does not import or call ActivationEngine, CeremonyEngine, camera, or MediaPipe.
+
+Appearance previews reuse `ThemeStage` with simulated zones and a selected visual state. They run without the live camera, do not create a second ceremony controller, and do not publish commands or snapshots. During COUNTDOWN the shared countdown layer removes all tracking feedback. When a valid video is configured, the shared Video Reveal layer covers every theme.
+
+Theme IDs use the existing event schema. Appearance color presets populate the existing background/accent/ink fields. Event and organizer logos, backgrounds, typography, rendering quality, effect intensity, audio, and reveal media continue to use existing event configuration and `.weblwk` portability.
+
 ## Native Reveal and Video Reveal
 
 - **Native Reveal:** after countdown, Display runs the existing cinematic Launch Sequence, then renders event branding and theme visuals.
@@ -135,7 +144,7 @@ A same-tab checkpoint stores ceremony timing and launch identity only. It contai
 
 ## Verification status
 
-The maintainer reported that the migrated Display-owned Live Mode worked with a real webcam in fullscreen on one production setup on 2026-12-19. Automated tests pass, but they use fake camera/video and simulated visibility. Cross-browser, two-hand, external-monitor, long-soak, and commercial event readiness remain incomplete. Keep Phases 6–8 paused until those checks are recorded.
+The maintainer reported that the migrated Display-owned Live Mode worked with a real webcam in fullscreen on one production setup on 2026-12-19. Automated tests pass, but they use fake camera/video and simulated visibility. Cross-browser, two-hand, external-monitor, long-soak, and commercial event readiness remain incomplete. Phase 6 was later completed and included in `0.2.0-alpha`; Phase 7 hardening and Phase 8 event readiness remain incomplete.
 
 ## Architecture decision records
 

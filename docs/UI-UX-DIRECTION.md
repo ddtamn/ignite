@@ -24,6 +24,9 @@ The Display owns the live camera and ceremony runtime. The Operator surface send
 
 - The Operator Dashboard includes a Light/Dark icon switch in the header. Until the operator makes an explicit choice, the dashboard follows the operating-system preference. The explicit choice persists locally.
 - Ceremony visuals are rendered by the Display and use the selected event configuration.
+- Signature, Corporate, and Energy use distinct Canvas 2D compositions while sharing the same ceremony lifecycle and tracking data. Corporate uses restrained geometric framing and supports light or dark event colors. Energy uses bounded, gesture-responsive particles and launch waves. Signature keeps the established dark gallery look.
+- Appearance offers theme selection, color presets, editable brand colors, event and organizer logos, background, effect intensity, render quality, and a simulated state preview. The preview does not open the camera or affect authoritative ceremony state. Theme changes on the active event are locked outside READY.
+- Event management offers three fictional showcase profiles. Adding one creates a new event record; it does not overwrite existing event data.
 - During activation, the Display can show zones and hand/hold feedback. Once the configured hold completes, all tracking feedback disappears and the countdown becomes the focal point.
 - Native Reveal retains the existing native launch and reveal presentation.
 - If a valid reveal video is configured, the Display transitions directly from completed countdown to fullscreen video. The video is the only visible content, plays once, and holds its final frame until Reset. See [the event operation guide](EVENT-OPERATION-GUIDE.md).
@@ -31,4 +34,4 @@ The Display owns the live camera and ceremony runtime. The Operator surface send
 
 ## Future work
 
-Additional themes, showcase material, and visual refinements belong to Phase 6 and later. They are not part of this alpha publication preparation. UI changes should be based on an explicit product request and preserve existing event configuration and portability.
+Phase 6 themes and showcase presets are included in `0.2.0-alpha`. Later refinements should preserve the shared Display-owned runtime, event configuration, and `.weblwk` portability. Phase 7 performance and hardware hardening and Phase 8 event readiness remain future work.

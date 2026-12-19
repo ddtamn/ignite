@@ -2,9 +2,9 @@
 
 ## Project status
 
-Ignite is an early-development alpha at version `0.1.0-alpha`. Phases 0–5 are implemented, including migration to the Display-owned production runtime. The maintainer reports successful production Live Mode interaction with a real webcam while the Ceremony Display was fullscreen on one setup.
+Ignite is an early-development alpha at version `0.2.0-alpha`. Phases 0–6 are implemented, including migration to the Display-owned production runtime and the Signature, Corporate, and Energy themes. The maintainer reports successful production Live Mode interaction with a real webcam while the Ceremony Display was fullscreen on one setup. Phase 6 direct testing was reported successful; broad hardware coverage remains incomplete.
 
-This status is not a claim of universal hardware compatibility, commercial event readiness, or completion of Phases 6–8.
+This status is not a claim of universal hardware compatibility, commercial event readiness, or completion of Phases 7–8.
 
 ## Completed phases
 
@@ -16,6 +16,7 @@ This status is not a claim of universal hardware compatibility, commercial event
 | 3 — Ceremony engine | Activation, hold, countdown, launch/reveal state transitions, safety guards and persistence | Implemented. Commitment semantics are in [ADR-0010](adr/0010-tick-gap-guard.md). |
 | 4 — Operator Dashboard | Events, Appearance, calibration, ceremony settings, diagnostics, Demo/Live controls, import/export | Implemented. |
 | 5 — Ceremony Display | Public rendering, video/audio reveal, fullscreen and Display-owned live runtime | Implemented. Production fullscreen webcam test is maintainer-reported PASS on one setup. |
+| 6 — Themes and showcase | Signature, Corporate, Energy, Appearance presets and simulated preview, editable showcase events | Included in `0.2.0-alpha`; broad hardware validation remains pending. |
 
 Phase 4–5 originally used an Operator-owned live runtime and failed the maintainer's fullscreen hardware retest. The exact failing pipeline stage was not captured. The isolated Display-owned PoC passed on a real webcam, Option B was approved, and production `/display` was migrated and manually tested successfully. The historical investigation and remaining hardware limits are documented in [the investigation report](investigations/2026-12-18-fullscreen-runtime-investigation.md) and [ADR-0013](adr/0013-display-owned-runtime-evaluation.md).
 
@@ -31,11 +32,11 @@ Phase 4–5 originally used an Operator-owned live runtime and failed the mainta
 - Valid Video Reveal begins directly at countdown completion, uses the configured event asset, plays once, and holds the final frame. Native Reveal remains the path when no valid video is configured.
 - `.weblwk` exports, IndexedDB identifiers, and the existing protocol identifiers remain backward compatible through the rebrand.
 
+## Phase 6 implementation record
+
+Implemented a shared renderer registry for Signature, Corporate, and Energy. The renderers consume common normalized snapshots; each has a different Canvas 2D composition. Theme selection is guarded to READY, while simulated Appearance preview is isolated from camera and ceremony state. Added light/dark Corporate and Signature/Energy color presets, organizer logo upload/rendering, and additive editable showcase event presets. No schema migration or new dependency was needed.
+
 ## Remaining roadmap
-
-### Phase 6 — Themes and showcase
-
-Add and validate additional theme options and approved showcase material. No Phase 6 work has started.
 
 ### Phase 7 — Production hardening
 

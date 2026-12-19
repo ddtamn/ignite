@@ -16,6 +16,22 @@ test('standby shows local brand wordmark and event name', async () => {
 	expect(stageRoot(screen.container).dataset.scene).toBe('standby');
 });
 
+test.each(['signature', 'corporate', 'energy'] as const)(
+	'applies the %s theme to the shared ceremony stage',
+	async (themeId) => {
+		const themedEvent = structuredClone(event);
+		themedEvent.theme.themeId = themeId;
+		const screen = await render(ThemeStage, {
+			event: themedEvent,
+			state: 'READY',
+			quality: 'low',
+			preview: true
+		});
+		expect(stageRoot(screen.container).dataset.theme).toBe(themeId);
+		expect(screen.container.querySelector('[data-testid="stage-countdown"]')).toBeNull();
+	}
+);
+
 test('safe standby has an explicit safe layer and SAFE state', async () => {
 	const screen = await render(ThemeStage, {
 		event,
@@ -54,44 +70,59 @@ test('countdown removes tracking visuals and becomes the focal point', async () 
 	expect(stageRoot(screen.container).dataset.scene).toBe('zones');
 });
 
-test('launch and reveal render the reveal layer with headline, logo, and media', async () => {
-	const screen = await render(ThemeStage, {
-		event,
-		state: 'REVEALED',
-		quality: 'low',
-		launchId: 'launch-1',
-		logoUrl: 'data:image/png;base64,iVBORw0KGgo=',
-		mediaUrl: 'data:image/png;base64,iVBORw0KGgo=',
-		mediaKind: 'image'
-	});
-	await expect.element(screen.getByTestId('stage-reveal')).toBeInTheDocument();
-	await expect.element(screen.getByText(event.launch.headline)).toBeInTheDocument();
-	await expect.element(screen.getByAltText('Media reveal')).toBeInTheDocument();
-	await expect.element(screen.getByAltText(event.name)).toBeInTheDocument();
-	expect(stageRoot(screen.container).dataset.scene).toBe('reveal');
-});
+test.each(['signature', 'corporate', 'energy'] as const)(
+	'%s keeps Native Reveal content inside the shared ceremony stage',
+	async (themeId) => {
+		const themedEvent = structuredClone(event);
+		themedEvent.theme.themeId = themeId;
+		const screen = await render(ThemeStage, {
+			event: themedEvent,
+			state: 'REVEALED',
+			quality: 'low',
+			launchId: 'launch-1',
+			logoUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			organizerLogoUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			mediaUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			mediaKind: 'image'
+		});
+		await expect.element(screen.getByTestId('stage-reveal')).toBeInTheDocument();
+		await expect.element(screen.getByText(themedEvent.launch.headline)).toBeInTheDocument();
+		await expect.element(screen.getByAltText('Media reveal')).toBeInTheDocument();
+		await expect.element(screen.getByAltText(themedEvent.name)).toBeInTheDocument();
+		await expect.element(screen.getByAltText(themedEvent.organizer)).toBeInTheDocument();
+		expect(stageRoot(screen.container).dataset.theme).toBe(themeId);
+		expect(stageRoot(screen.container).dataset.scene).toBe('reveal');
+	}
+);
 
-test('video reveal uses a clean full-stage video layer without native reveal overlays', async () => {
-	const videoEvent = structuredClone(event);
-	videoEvent.launch.mediaFit = 'contain';
-	const screen = await render(ThemeStage, {
-		event: videoEvent,
-		state: 'REVEALED',
-		launchId: 'launch-video-1',
-		quality: 'low',
-		preview: true,
-		logoUrl: 'data:image/png;base64,iVBORw0KGgo=',
-		backgroundUrl: 'data:image/png;base64,iVBORw0KGgo=',
-		mediaUrl: 'data:video/webm;base64,AAAA',
-		mediaKind: 'video'
-	});
-	const root = stageRoot(screen.container);
-	const video = screen.container.querySelector('video') as HTMLVideoElement;
-	expect(root.dataset.videoReveal).toBe('true');
-	expect(screen.container.querySelector('[data-testid="stage-reveal"]')).toBeNull();
-	expect(screen.container.querySelector('.stage-bg-image')).toBeNull();
-	expect(video).not.toBeNull();
-	expect(video.controls).toBe(false);
-	expect(video.loop).toBe(false);
-	expect(video.classList.contains('video-contain')).toBe(true);
-});
+test.each(['signature', 'corporate', 'energy'] as const)(
+	'%s keeps Video Reveal as the only full-stage content',
+	async (themeId) => {
+		const videoEvent = structuredClone(event);
+		videoEvent.theme.themeId = themeId;
+		videoEvent.launch.mediaFit = 'contain';
+		const screen = await render(ThemeStage, {
+			event: videoEvent,
+			state: 'REVEALED',
+			launchId: 'launch-video-1',
+			quality: 'low',
+			preview: true,
+			logoUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			organizerLogoUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			backgroundUrl: 'data:image/png;base64,iVBORw0KGgo=',
+			mediaUrl: 'data:video/webm;base64,AAAA',
+			mediaKind: 'video'
+		});
+		const root = stageRoot(screen.container);
+		const video = screen.container.querySelector('video') as HTMLVideoElement;
+		expect(root.dataset.theme).toBe(themeId);
+		expect(root.dataset.videoReveal).toBe('true');
+		expect(screen.container.querySelector('[data-testid="stage-reveal"]')).toBeNull();
+		expect(screen.container.querySelector('.stage-bg-image')).toBeNull();
+		expect(screen.container.querySelector('.organizer-logo')).toBeNull();
+		expect(video).not.toBeNull();
+		expect(video.controls).toBe(false);
+		expect(video.loop).toBe(false);
+		expect(video.classList.contains('video-contain')).toBe(true);
+	}
+);
